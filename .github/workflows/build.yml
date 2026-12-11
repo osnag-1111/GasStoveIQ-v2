@@ -1,0 +1,40 @@
+name: Unzip & Build Android APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Extract Project ZIP
+        run: |
+          unzip -o GasStoveIQ_Android_PlayStore_Project.zip
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK & Release AAB
+        working-directory: GasStoveIQ_Android_Project
+        run: gradle assembleDebug bundleRelease --stacktrace
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GasStoveIQ-Builds
+          path: |
+            GasStoveIQ_Android_Project/app/build/outputs/apk/debug/*.apk
+            GasStoveIQ_Android_Project/app/build/outputs/bundle/release/*.aab
