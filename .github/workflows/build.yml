@@ -10,9 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Extract Project ZIP
+      - name: Extract & Patch Project Config
         run: |
           unzip -o GasStoveIQ_Android_PlayStore_Project.zip
+          cat << 'EOF' > GasStoveIQ_Android_Project/gradle.properties
+          android.useAndroidX=true
+          android.enableJetifier=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+          sed -i 's/minifyEnabled true/minifyEnabled false/g' GasStoveIQ_Android_Project/app/build.gradle
+          sed -i 's/shrinkResources true/shrinkResources false/g' GasStoveIQ_Android_Project/app/build.gradle
 
       - uses: actions/setup-java@v5
         with:
